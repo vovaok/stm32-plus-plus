@@ -18,6 +18,9 @@ public:
 
     int addFilter(uint32_t id, uint32_t mask);
     bool removeFilter(int index);
+    
+    virtual bool open(OpenMode mode=ReadWrite) override;
+    virtual void close() override;
 
     virtual int bytesAvailable() const override;
 

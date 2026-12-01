@@ -28,7 +28,7 @@ int CanSocket::addFilter(uint32_t id, uint32_t mask)
     int filterIdx = m_can->configureFilter(m_flags, id, mask, m_fifoChannel);
     if (filterIdx < 0)
         THROW(Exception::OutOfRange);
-    m_can->setRxInterruptEnabled(m_fifoChannel, true);
+//    m_can->setRxInterruptEnabled(m_fifoChannel, true);
     m_can->fmiSocketMap[filterIdx] = this;
     return filterIdx;
 }
@@ -38,6 +38,19 @@ bool CanSocket::removeFilter(int index)
     if (m_can->fmiSocketMap.count(index) && m_can->fmiSocketMap.at(index) == this)
         m_can->fmiSocketMap.erase(index);
     return m_can->removeFilter(index);
+}
+
+bool CanSocket::open(OpenMode mode)
+{
+    if (onReadyRead)
+        m_can->setRxInterruptEnabled(m_fifoChannel, true);
+    return Device::open(mode);
+}
+
+void CanSocket::close()
+{
+    m_can->setRxInterruptEnabled(m_fifoChannel, false);
+    Device::close();
 }
 
 int CanSocket::bytesAvailable() const
