@@ -109,21 +109,28 @@ public:
 //        uint8_t b = (fg.b() + bg.b() * (255 - fa)) / (255);
         return Color(r, g, b, a);
     }
-    
-    static Color fromHsv(int h, int s, int v, uint8_t a=255)
+   
+    static Color fromHsv(int h, int s, int v, uint8_t a = 255)
     {
-        int v255 = v * 255 / 100;              /* ???????? ?????? */
-        int p    = v255 * (100 - s) / 100;     /* ??????? ?????? */
-        int f    = (h % 60) * 255 / 60;        /* 0..255 � ???? ? ??????? */
-        int q    = p + (v255 - p) * f / 255;   /* ????????????? ????? */
+        // Нормализация входных данных (защита от отрицательного h и переполнения)
+//        h = (h % 360 + 360) % 360;
+//        if (s < 0) s = 0; else if (s > 100) s = 100;
+//        if (v < 0) v = 0; else if (v > 100) v = 100;
 
-        switch ((h / 60) % 6) {
-            case 0:  return Color(v255, q,    p,    a);  /* R?G */
-            case 1:  return Color(q,    v255, p,    a);  /* G?R */
-            case 2:  return Color(p,    v255, q,    a);  /* G?B */
-            case 3:  return Color(p,    q,    v255, a);  /* B?G */
-            case 4:  return Color(q,    p,    v255, a);  /* B?R */
-            default: return Color(v255, p,    q,    a);  /* R?B */
+        int v255 = v * 255 / 100;
+        int p    = v255 * (100 - s) / 100;
+        int f    = (h % 60) * 255 / 60;
+
+        int q = v255 - (v255 - p) * f / 255; // Убывающий канал (для нечётных секторов)
+        int t = p + (v255 - p) * f / 255;    // Возрастающий канал (для чётных секторов)
+
+        switch (h / 60) {
+            case 0:  return Color(v255, t,    p,    a); // R -> G
+            case 1:  return Color(q,    v255, p,    a); // G -> R
+            case 2:  return Color(p,    v255, t,    a); // G -> B
+            case 3:  return Color(p,    q,    v255, a); // B -> G
+            case 4:  return Color(t,    p,    v255, a); // B -> R
+            default: return Color(v255, p,    q,    a); // R -> B
         }
     }
 
