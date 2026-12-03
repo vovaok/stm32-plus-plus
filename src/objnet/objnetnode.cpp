@@ -619,10 +619,10 @@ void ObjnetNode::onTimeoutTimer()
         return;
     }
 
-    if (mNetState == netnConnecting)
-    {
-        mNetState = netnDisconnecting;
-    }
+//    if (mNetState == netnConnecting)
+//    {
+//        mNetState = netnDisconnecting;
+//    }
 
     if (mNetTimeout >= 1000)
     {
