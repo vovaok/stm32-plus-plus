@@ -179,22 +179,26 @@ bool Ethernet::netcmp(const ip_addr_t &addr)
 
 ip_addr_t Ethernet::ipFromString(const char *s)
 {
-    union
-    {
-        ip_addr_t ipaddr;
-        uint8_t ip[4];
-    };
-    ByteArray ba(s);
-    int i1 = 0, i2 = 0;
-    for (int i=0; i<4; i++)
-    {
-        i2 = ba.indexOf('.', i1);
-        if (i2 < 0)
-            i2 = ba.size();
-        ip[i] = ba.mid(i1, i2 - i1).toInt();
-        i1 = i2 + 1;
-    }
-    return ipaddr;
+    ip_addr_t res = IPADDR4_INIT(0);
+    if (s)
+        ipaddr_aton(s, &res);
+    return res;
+//    union
+//    {
+//        ip_addr_t ipaddr;
+//        uint8_t ip[4];
+//    };
+//    ByteArray ba(s);
+//    int i1 = 0, i2 = 0;
+//    for (int i=0; i<4; i++)
+//    {
+//        i2 = ba.indexOf('.', i1);
+//        if (i2 < 0)
+//            i2 = ba.size();
+//        ip[i] = ba.mid(i1, i2 - i1).toInt();
+//        i1 = i2 + 1;
+//    }
+//    return ipaddr;
 }
 
 ByteArray Ethernet::ipToString(const ip_addr_t &ip)
@@ -202,9 +206,10 @@ ByteArray Ethernet::ipToString(const ip_addr_t &ip)
     char buf[16];
     const uint8_t *b = reinterpret_cast<const uint8_t *>(&ip.addr);
     sprintf(buf, "%d.%d.%d.%d", b[0], b[1], b[2], b[3]);
-    ByteArray ba;
-    ba.append(buf);
-    return ba;
+    return buf;
+//    ByteArray ba;
+//    ba.append(buf);
+//    return ba;
 }
 
 ip_addr_t Ethernet::broadcast() const
