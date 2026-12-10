@@ -368,6 +368,11 @@ bool OnbUpgrader::isAllReady()
 
 bool OnbUpgrader::checkClass(const void *firmware, int size, uint32_t cid)
 {
+    return cid == getClassId(firmware, size);
+}
+
+uint32_t OnbUpgrader::getClassId(const void *firmware, int size)
+{
     const unsigned char *data = reinterpret_cast<const unsigned char*>(firmware);
     int idx = -1;
     unsigned char s[] = "__APPINFO__";
@@ -381,15 +386,15 @@ bool OnbUpgrader::checkClass(const void *firmware, int size, uint32_t cid)
             break;
         }
     }
-  
+
     if (idx < 0)
-        return false;
+        return 0;
     const __appinfo_t__ *info = reinterpret_cast<const __appinfo_t__*>(data + idx);
-    return (info->cid == cid);
+    return info->cid;
 }
 //---------------------------------------------------------------------------
 
-string OnbUpgrader::_number(int num, bool hex)
+std::string OnbUpgrader::_number(int num, bool hex)
 {
     char buf[16];
     if (hex)
@@ -399,9 +404,9 @@ string OnbUpgrader::_number(int num, bool hex)
     return string(buf);
 }
 
-string OnbUpgrader::getFirmwareInfo() const
+std::string OnbUpgrader::getFirmwareInfo() const
 {
-    string text;
+    std::string text;
     char buf[64];
     sprintf(buf, "class id = 0x%08X\n", (unsigned int)mInfo.cid);
     text += buf;

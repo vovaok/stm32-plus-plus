@@ -52,8 +52,8 @@ private:
     uint32_t mClass;
     int mChunkSize = 0;
     
-    static string _number(int num, bool hex=false);
-    void _internal_log(string) {}
+    static std::string _number(int num, bool hex=false);
+    void _internal_log(std::string) {}
     
     void sendMessageToDevices(SvcOID oid, const ByteArray &ba = ByteArray());
     void sendMessageToUnreadyDevices(SvcOID oid, const ByteArray &ba = ByteArray());
@@ -72,6 +72,7 @@ public:
     ~OnbUpgrader();
     
     static bool checkClass(const void *firmware, int size, uint32_t cid);
+    static uint32_t getClassId(const void *firmware, int size);
     void setChunkSize(int sz=0) {mChunkSize = sz;}
     
     void load(const void *firmware, int size);
@@ -82,11 +83,12 @@ public:
     int progress() const {return mSize? mCount * 100 / mSize: 0;}
     int pageCount() const {return mSize / mPageSize;}
 //    const __appinfo_t__ *firmwareInfo() const {return &mInfo;}
-    string getFirmwareInfo() const;
+    std::string getFirmwareInfo() const;
     
     int deviceCount() const {return mDevices.size();}
     
-    Closure<void(string)> logEvent;
+//    Closure<void(std::string)> logEvent;
+    std::function<void(std::string)> logEvent;
 
 #ifdef QT_CORE_LIB
 signals:
