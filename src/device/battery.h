@@ -23,6 +23,8 @@ public:
     State state() const {return m_state;}
     int temperature() const {return m_temperature;} // degrees of Celsium
     bool isPresent() const {return m_present;}
+    bool isCharging() const {return m_state == ChargingState;}
+    bool isDischarging() const {return m_state == DischargingState;}
     
     uint8_t cellCount() const {return m_data.size() / 2;}
     uint16_t cellVoltage(int num_cell)
