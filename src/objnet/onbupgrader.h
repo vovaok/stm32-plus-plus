@@ -16,10 +16,14 @@ namespace Objnet
 #ifdef QT_CORE_LIB
 class OnbUpgrader : public QObject
 {
-    Q_OBJECT
-
+    Q_OBJECT    
+#else
+class OnbUpgrader
+{
+#endif
+public:
     #pragma pack(push,1)
-    typedef struct
+    struct AppInfo
     {
         char pre[12];
         uint32_t cid;
@@ -28,13 +32,15 @@ class OnbUpgrader : public QObject
         uint32_t length;
         uint32_t checksum;
         char timestamp[25];
-    } __appinfo_t__;
+        const std::string versionString() const
+        {
+            char buf[32];
+            snprintf(buf, sizeof(buf), "v%d.%d / %s", ver >> 8, ver & 0xFF, timestamp);
+            return buf;
+        }
+    };
     #pragma pack(pop)
 
-#else
-class OnbUpgrader
-{
-#endif
 private:
     ObjnetMaster *mMaster;
     Timer *mTimer;
@@ -43,9 +49,11 @@ private:
     
 //    ByteArray mBin;
     const unsigned char *mData;
-    __appinfo_t__ mInfo;
+    AppInfo mInfo;
     int mAppinfoIdx;
-    enum {sIdle, sStarted, sSetPage, sWork, sTransferPage, sEndPage, sFinish, sError} mState;
+    enum {sIdle, sScan, sReady, sStarted, sSetPage, sWork, sTransferPage, sEndPage, sFinish, sError} mState;
+    int mScanRetries = 0;
+    int mNetAddress = 0;
     int mSize, mPageSize;
     int mCount, mCurBytes;
     bool mPageDone, mPageTransferred, mPageRepeat;
@@ -54,6 +62,8 @@ private:
     
     static std::string _number(int num, bool hex=false);
     void _internal_log(std::string) {}
+
+    void sendUpgradeRequest();
     
     void sendMessageToDevices(SvcOID oid, const ByteArray &ba = ByteArray());
     void sendMessageToUnreadyDevices(SvcOID oid, const ByteArray &ba = ByteArray());
@@ -72,7 +82,8 @@ public:
     ~OnbUpgrader();
     
     static bool checkClass(const void *firmware, int size, uint32_t cid);
-    static uint32_t getClassId(const void *firmware, int size);
+    static uint32_t getClassId(const ByteArray &ba);
+    static const AppInfo *findAppInfo(const ByteArray &ba);
     void setChunkSize(int sz=0) {mChunkSize = sz;}
     
     void load(const void *firmware, int size);
@@ -82,9 +93,11 @@ public:
     
     int progress() const {return mSize? mCount * 100 / mSize: 0;}
     int pageCount() const {return mSize / mPageSize;}
-//    const __appinfo_t__ *firmwareInfo() const {return &mInfo;}
+//    const AppInfo *firmwareInfo() const {return &mInfo;}
     std::string getFirmwareInfo() const;
     
+    bool isIdle() const {return mState == sIdle;}
+    bool isReady() const {return mState == sReady;}
     int deviceCount() const {return mDevices.size();}
     
 //    Closure<void(std::string)> logEvent;

@@ -63,7 +63,7 @@ void OnbUpgrader::load(const void *firmware, int size)
         return;
     }
 
-    mInfo = *reinterpret_cast<const __appinfo_t__*>(mData + mAppinfoIdx);
+    mInfo = *reinterpret_cast<const AppInfo*>(mData + mAppinfoIdx);
     logEvent(getFirmwareInfo());
     mClass = mInfo.cid;
     mPageSize = mInfo.pageSize;
@@ -85,17 +85,13 @@ void OnbUpgrader::load(const void *firmware, int size)
 
 void OnbUpgrader::scan(unsigned char netaddr)
 {
-    mState = sIdle;
+    mState = sScan;
     mDevices.clear();
-  
-    ByteArray ba;
-    ba.append(reinterpret_cast<const char*>(&mClass), 4);
-    if (netaddr)
-        mMaster->sendServiceRequest(netaddr, svcUpgradeRequest, ba);
-    else
-        mMaster->sendGlobalRequest(aidUpgradeStart, true, ba);
+    mNetAddress = netaddr;
+    sendUpgradeRequest();
     logEvent("start upgrade devices with class = " + _number(mClass, true) + "\n");
-    mTimer->start(4000);
+    mTimer->start(1000);
+    mScanRetries = 3;
 }
 
 void OnbUpgrader::start()
@@ -125,22 +121,46 @@ void OnbUpgrader::stop()
 }
 //---------------------------------------------------------------------------
 
+void OnbUpgrader::sendUpgradeRequest()
+{
+    ByteArray ba;
+    ba.append(reinterpret_cast<const char*>(&mClass), 4);
+    if (mNetAddress)
+        mMaster->sendServiceRequest(mNetAddress, svcUpgradeRequest, ba);
+    else
+        mMaster->sendGlobalRequest(aidUpgradeStart, true, ba);
+}
+
 void OnbUpgrader::onTimer()
 {
     mTimer->setInterval(16);
 
-    if (mState == sIdle)
+    if (mState == sScan)
     {
         if (!mDevices.size())
         {
-            mTimer->stop();
-            logEvent("no devices to upgrade :c\n");
-            return;
+            if (mScanRetries > 0)
+            {
+                --mScanRetries;
+                sendUpgradeRequest();
+                mTimer->setInterval(1000);
+            }
+            else
+            {
+                mTimer->stop();
+                logEvent("no devices to upgrade :c\n");
+                return;
+            }
         }
 
         logEvent("found " + _number(mDevices.size()) + " device(s)\n\n");
         mTimer->stop();
+        mState = sReady;
         return;
+    }
+    else if (mState == sReady)
+    {
+
     }
     else if (mState == sStarted)
     {
@@ -232,7 +252,7 @@ void OnbUpgrader::onTimer()
             {
                 int ci = mCount + i;
                 int ai = ci - mAppinfoIdx;
-                if (ai >= 0 && ai < (int)sizeof(__appinfo_t__))
+                if (ai >= 0 && ai < (int)sizeof(AppInfo))
                     ba[i] = reinterpret_cast<unsigned char*>(&mInfo)[ai];
                 else if (ci < mSize)
                     ba[i] = mData[ci];
@@ -368,11 +388,6 @@ bool OnbUpgrader::isAllReady()
 
 bool OnbUpgrader::checkClass(const void *firmware, int size, uint32_t cid)
 {
-    return cid == getClassId(firmware, size);
-}
-
-uint32_t OnbUpgrader::getClassId(const void *firmware, int size)
-{
     const unsigned char *data = reinterpret_cast<const unsigned char*>(firmware);
     int idx = -1;
     unsigned char s[] = "__APPINFO__";
@@ -389,8 +404,22 @@ uint32_t OnbUpgrader::getClassId(const void *firmware, int size)
 
     if (idx < 0)
         return 0;
-    const __appinfo_t__ *info = reinterpret_cast<const __appinfo_t__*>(data + idx);
-    return info->cid;
+    const AppInfo *info = reinterpret_cast<const AppInfo*>(data + idx);
+    return (info->cid == cid);
+}
+
+uint32_t OnbUpgrader::getClassId(const ByteArray &ba)
+{
+    const AppInfo *info = findAppInfo(ba);
+    return info? info->cid: 0;
+}
+
+const OnbUpgrader::AppInfo *OnbUpgrader::findAppInfo(const ByteArray &ba)
+{
+    int idx = ba.indexOf("__APPINFO__");
+    if (idx < 0)
+        return nullptr;
+    return reinterpret_cast<const AppInfo*>(ba.data() + idx);
 }
 //---------------------------------------------------------------------------
 
