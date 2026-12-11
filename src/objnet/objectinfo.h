@@ -222,7 +222,6 @@ public:
             obj.m_parentObject = &other;
     }
 
-
     // vars binding:
     
     // data constructor
@@ -264,6 +263,8 @@ public:
     template<typename T>
     ObjectInfo(string name, RingBuffer<T> &buffer, Flags flags=ReadWrite);
 
+    ObjectInfo &hide() {mDesc.flags |= Hidden; return *this;}
+    
     ByteArray read();
     bool write(const ByteArray &ba);
     ByteArray invoke(const ByteArray &ba);

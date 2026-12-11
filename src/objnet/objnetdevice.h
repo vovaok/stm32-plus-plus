@@ -211,8 +211,8 @@ public:
 
 #ifdef QT_CORE_LIB
 signals:
-    void requestObject(unsigned char netAddress, unsigned char oid);
-    void sendObject(unsigned char netAddress, unsigned char oid, const QByteArray &ba);
+    void requestObjectRaw(unsigned char netAddress, unsigned char oid);
+    void sendObjectRaw(unsigned char netAddress, unsigned char oid, const QByteArray &ba);
     void serviceRequest(unsigned char netAddress, unsigned char oid, const QByteArray &ba);
 
     void infoReceived(unsigned char oid);

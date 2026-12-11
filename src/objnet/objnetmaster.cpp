@@ -222,8 +222,8 @@ ObjnetDevice *ObjnetMaster::createDevice(unsigned char mac, ByteArray &location)
     }
 
     #ifdef QT_CORE_LIB
-    QObject::connect(dev, SIGNAL(requestObject(unsigned char,unsigned char)), SLOT(requestObject(unsigned char,unsigned char)));
-    QObject::connect(dev, SIGNAL(sendObject(unsigned char,unsigned char,QByteArray)), SLOT(sendObject(unsigned char,unsigned char,QByteArray)));
+    QObject::connect(dev, &ObjnetDevice::requestObjectRaw, this, &ObjnetMaster::requestObject);
+    QObject::connect(dev, &ObjnetDevice::sendObjectRaw, this, &ObjnetMaster::sendObject);
     QObject::connect(dev, &ObjnetDevice::serviceRequest, this, &ObjnetMaster::sendServiceRequest);
     #endif
 

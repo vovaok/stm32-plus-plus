@@ -559,7 +559,7 @@ void ObjnetDevice::requestObject(_String name)
     {
         unsigned char oid = it->second.mDesc.id;
         #ifdef QT_CORE_LIB
-        emit requestObject(mNetAddress, oid);
+        emit requestObjectRaw(mNetAddress, oid);
         #else
         masterRequestObject(mNetAddress, oid);
         #endif
@@ -578,7 +578,7 @@ void ObjnetDevice::sendObject(_String name)
         if (obj)
         {
             #ifdef QT_CORE_LIB
-            emit sendObject(mNetAddress, oid, obj->read());
+            emit sendObjectRaw(mNetAddress, oid, obj->read());
             #else
             masterSendObject(mNetAddress, oid, obj->read());
             #endif
@@ -741,7 +741,7 @@ void ObjnetDevice::sendObject(QString name, QVariant value)
             else
                 value.convert(obj->rType());
             obj->fromVariant(value);
-            emit sendObject(mNetAddress, oid, obj->read());
+            emit sendObjectRaw(mNetAddress, oid, obj->read());
         }
     }
 }
@@ -833,7 +833,7 @@ void ObjnetDevice::onSendTimer()
                 else 
                 {
                     #ifdef QT_CORE_LIB
-                    emit requestObject(mNetAddress, oid);
+                    emit requestObjectRaw(mNetAddress, oid);
                     #else
                     masterRequestObject(mNetAddress, oid);
                     #endif
