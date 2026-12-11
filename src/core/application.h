@@ -41,16 +41,18 @@ using namespace std;
 #define APP_CLASS 0xFFFF0000
 #endif
 
+#pragma pack(push,1)
 typedef struct
 {
     char pre[12];
-    unsigned long cid;
-    unsigned short ver;
-    unsigned short pageSize;
-    unsigned long length;
-    unsigned long checksum;
+    uint32_t cid;
+    uint16_t ver;
+    uint16_t pageSize;
+    uint32_t length;
+    uint32_t checksum;
     char timestamp[25];
 } __appinfo_t__;
+#pragma pack(pop)
 
 #define APP_DECLARE_BOOT_INFO() \
     __attribute__((used)) static const __appinfo_t__ __appinfo__ = \

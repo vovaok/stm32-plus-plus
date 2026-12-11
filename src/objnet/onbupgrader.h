@@ -27,8 +27,8 @@ public:
     {
         char pre[12];
         uint32_t cid;
-        unsigned short ver;
-        unsigned short pageSize;
+        uint16_t ver;
+        uint16_t pageSize;
         uint32_t length;
         uint32_t checksum;
         char timestamp[25];
