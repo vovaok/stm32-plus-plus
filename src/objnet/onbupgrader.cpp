@@ -88,10 +88,10 @@ void OnbUpgrader::scan(unsigned char netaddr)
     mState = sScan;
     mDevices.clear();
     mNetAddress = netaddr;
-    sendUpgradeRequest();
     logEvent("start upgrade devices with class = " + _number(mClass, true) + "\n");
+    sendUpgradeRequest();
     mTimer->start(1000);
-    mScanRetries = 3;
+    mScanRetries = 5;
 }
 
 void OnbUpgrader::start()
@@ -123,6 +123,7 @@ void OnbUpgrader::stop()
 
 void OnbUpgrader::sendUpgradeRequest()
 {
+    logEvent("sending upgrade request...\n");
     ByteArray ba;
     ba.append(reinterpret_cast<const char*>(&mClass), 4);
     if (mNetAddress)
@@ -144,6 +145,7 @@ void OnbUpgrader::onTimer()
                 --mScanRetries;
                 sendUpgradeRequest();
                 mTimer->setInterval(1000);
+                return;
             }
             else
             {

@@ -34,7 +34,7 @@ public:
         char timestamp[25];
         const std::string versionString() const
         {
-            char buf[32];
+            char buf[40];
             snprintf(buf, sizeof(buf), "v%d.%d / %s", ver >> 8, ver & 0xFF, timestamp);
             return buf;
         }
